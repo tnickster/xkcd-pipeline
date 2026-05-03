@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Date dimension containing one row per comic publish date"
+    columns:
+      - name: date_id
+        description: "Surrogate key in YYYYMMDD format"
+        tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Full date value"
+        tests:
+          - not_null
+      - name: day_name
+        description: "Name of the day"
+        tests:
+          - not_null
+      - name: is_xkcd_publish_day
+        description: "True if Monday, Wednesday, or Friday"
+        tests:
+          - not_null
+
+  - name: dim_comic
+    description: "Comic dimension containing one row per comic"
+    columns:
+      - name: comic_key
+        description: "Surrogate key generated from comic_num"
+        tests:
+          - unique
+          - not_null
+      - name: comic_num
+        description: "Natural key from XKCD API"
+        tests:
+          - unique
+          - not_null
+      - name: title
+        description: "Comic title"
+        tests:
+          - not_null
+      - name: date_id
+        description: "Foreign key to dim_date"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+
+  - name: fct_comic_metrics
+    description: "Fact table containing views, cost, and review metrics per comic"
+    columns:
+      - name: comic_key
+        description: "Foreign key to dim_comic"
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_comic')
+                field: comic_key
+      - name: date_id
+        description: "Foreign key to dim_date"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: cost_eur
+        description: "Cost to create the comic in euros"
+        tests:
+          - not_null
+      - name: views
+        description: "Number of views between 0 and 10000"
+        tests:
+          - not_null
+      - name: customer_review_score
+        description: "Customer review score between 1.0 and 10.0"
+        tests:
+          - not_null

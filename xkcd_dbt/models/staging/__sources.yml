@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: xkcd_raw
+    database: xkcd-pipeline
+    schema: xkcd_raw
+    tables:
+      - name: raw_comics
+        description: "Raw XKCD comic data loaded directly from the XKCD public API"
+        columns:
+          - name: num
+            description: "Unique comic number from XKCD"
+            tests:
+              - unique
+              - not_null
+          - name: title
+            description: "Comic title"
+            tests:
+              - not_null
+          - name: year
+            description: "Year published as string"
+            tests:
+              - not_null
+          - name: month
+            description: "Month published as string"
+            tests:
+              - not_null
+          - name: day
+            description: "Day published as string"
+            tests:
+              - not_null
+          - name: ingested_at
+            description: "Timestamp when loaded into BigQuery"
+            tests:
+              - not_null

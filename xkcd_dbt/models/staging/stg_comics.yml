@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_comics
+    description: "Cleaned and standardized XKCD comic data"
+    columns:
+      - name: comic_num
+        description: "Unique comic number from XKCD"
+        tests:
+          - unique
+          - not_null
+      - name: title
+        description: "Comic title"
+        tests:
+          - not_null
+      - name: publish_date
+        description: "Date the comic was published"
+        tests:
+          - not_null
+      - name: title_letter_count
+        description: "Number of letters in the title"
+        tests:
+          - not_null
