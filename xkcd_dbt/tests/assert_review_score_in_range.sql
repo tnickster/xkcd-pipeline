@@ -1,4 +1,4 @@
--- Returns rows where views are outside 0-10000 — should return 0 rows
-select *
-from {{ ref('fct_comic_metrics') }}
-where views < 0 or views > 10000
+-- Returns rows where views are outside 0-10000, should return 0 rows
+SELECT *
+FROM {{ ref('fct_comic_metrics') }}
+WHERE views < 0 or views > 10000

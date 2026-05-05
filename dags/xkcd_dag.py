@@ -1,16 +1,16 @@
 ﻿"""
 XKCD Comic Pipeline DAG
 
-Runs on Monday, Wednesday, and Friday — mirroring XKCD's publish schedule.
+Runs on Monday, Wednesday, and Friday to match XKCD's publish schedule.
 Polls hourly until a new comic is found, then runs the full pipeline:
-    1. fetch.py — incremental ingest of new comics
-    2. dbt run  — rebuild dim/fact models
-    3. dbt test — validate data quality gates
+    1. fetch.py: incremental ingest of new comics
+    2. dbt run:  rebuild dim/fact models
+    3. dbt test: validate data quality
 """
 from datetime import datetime, timedelta
 
-import requests
 import logging
+import requests
 from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import ShortCircuitOperator
@@ -33,20 +33,20 @@ default_args = {
 
 
 def check_for_new_comic():
-    """Check if a new comic exists on XKCD that isn't in BigQuery yet.
-    Returns True to proceed with pipeline, False to skip all downstream tasks.
+    """Check if a new comic exists on XKCD that is not in BigQuery yet.
+    Returns True to proceed with the pipeline, False to skip all downstream tasks.
     """
     from google.cloud import bigquery
 
-    # Get latest comic from XKCD API
+    # check XKCD for the latest comic number
     response = requests.get("https://xkcd.com/info.0.json", timeout=10)
     response.raise_for_status()
     latest_xkcd_num = response.json()["num"]
 
-    # Get latest comic in BigQuery
+    # check what we already have in BigQuery
     client = bigquery.Client(project="xkcd-pipeline")
     query = """
-        SELECT MAX(num) as max_num
+        SELECT MAX(num) AS max_num
         FROM `xkcd-pipeline.xkcd_raw.raw_comics`
     """
     result = client.query(query).result()
@@ -57,10 +57,10 @@ def check_for_new_comic():
     logger.info(f"Latest XKCD: #{latest_xkcd_num}, Latest in BQ: #{latest_bq_num}")
 
     if latest_xkcd_num > latest_bq_num:
-        logger.info(f"New comic found: #{latest_xkcd_num} — proceeding with ingestion")
+        logger.info(f"New comic found: #{latest_xkcd_num}, starting ingestion")
         return True
 
-    logger.info("No new comic found — skipping pipeline")
+    logger.info("No new comic found, skipping pipeline")
     return False
 
 
@@ -74,6 +74,7 @@ with DAG(
     tags=['xkcd', 'ingestion', 'dbt'],
 ) as dag:
 
+    # short-circuits downstream tasks if no new comic has posted
     check_comic = ShortCircuitOperator(
         task_id='check_for_new_comic',
         python_callable=check_for_new_comic,
